@@ -102,6 +102,17 @@ pull-out and part toggles. It fetches the meshes as `.b64.txt` side files,
 so serve it over a local web server rather than opening it as `file://`,
 and run `./regen-stls.sh` plus the base64 step to generate those files.
 
+## Licence
+
+Copyright (c) 2026 **Hi5808**. All rights reserved.
+
+Licensed under **CC BY-NC-ND 4.0** — see [`LICENSE`](LICENSE).
+
+Print it for yourself, with credit. **No commercial use** — including selling
+printed cases or offering them through a printing service — and **no
+publishing modified or derived versions**, without written permission. Ask
+first by opening an issue; commercial licensing is available.
+
 ---
 
 Board specs and the keep-out map: `UPX-TGL01-SPECS.md`.

@@ -1,0 +1,43 @@
+Copyright (c) 2026 Hi5808. All rights reserved.
+
+UP Xtreme i11 Dev SBC Enclosure — the OpenSCAD source, the generated STL
+geometry, the viewer, and the documentation in this repository.
+
+This work is licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License
+(CC BY-NC-ND 4.0).
+
+  Full legal code: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
+  Plain-language summary: https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+WHAT YOU MAY DO
+
+  * Download the STLs and print this enclosure for yourself.
+  * Share the files unmodified, with credit to Hi5808 and a link to this
+    repository and to the licence.
+  * Read, study and learn from the source.
+
+WHAT YOU MAY NOT DO WITHOUT WRITTEN PERMISSION
+
+  * Use this work, or prints made from it, commercially. That includes
+    selling printed cases, offering them as a print-on-demand or printing
+    service, bundling them with hardware for sale, and using them in paid
+    products or paid promotion.
+  * Distribute modified or derived versions — remixes, forks with changed
+    geometry, scaled or recut variants, or files converted from these.
+    Modifying it privately for your own use is fine; publishing the result
+    is not.
+  * Remove or obscure the attribution or this licence.
+
+No patent rights, trade-mark rights, or rights in the UP Xtreme / AAEON
+names are granted by this licence. "UP Xtreme", "UPX-TGL01" and "AAEON" are
+used only to identify the hardware this enclosure is designed to fit, and
+belong to their respective owners. This work is not affiliated with or
+endorsed by AAEON.
+
+FOR ANY OTHER USE, INCLUDING COMMERCIAL LICENSING, ASK FIRST. Open an issue
+on the repository.
+
+NO WARRANTY. This work is provided as-is, without warranty of any kind.
+3D-printed parts are not certified enclosures: you are responsible for
+thermal, electrical and mechanical safety in your own build.
