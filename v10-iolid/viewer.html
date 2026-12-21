@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UP Xtreme v10 — I/O Lid</title>
+<style>
+  :root{--bg:#eef0f4;--panel:#ffffffe6;--fg:#1a1d24;--mut:#5d6472;--brd:#00000018;--acc:#c8641e}
+  @media (prefers-color-scheme:dark){:root{--bg:#14161b;--panel:#1e222ae6;--fg:#e8ebf0;--mut:#9aa3b2;--brd:#ffffff1f}}
+  *{box-sizing:border-box} html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);
+    color:var(--fg);font:14px/1.45 Inter,system-ui,-apple-system,sans-serif}
+  canvas{display:block}
+  .hud{position:fixed;top:14px;left:14px;background:var(--panel);border:1px solid var(--brd);
+    border-radius:12px;padding:12px 14px;backdrop-filter:blur(8px);max-width:330px}
+  h1{font-size:15px;margin:0 0 3px} p{margin:2px 0;color:var(--mut);font-size:12.5px}
+  .row{display:flex;gap:8px;align-items:center;margin-top:10px}
+  input[type=range]{flex:1;accent-color:var(--acc)}
+  button{font:inherit;font-size:12.5px;color:var(--fg);background:transparent;border:1px solid var(--brd);
+    border-radius:8px;padding:4px 9px;cursor:pointer}
+  button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,transparent);border-color:var(--acc)}
+  .key{position:fixed;bottom:14px;left:14px;background:var(--panel);border:1px solid var(--brd);
+    border-radius:12px;padding:10px 12px;font-size:12px}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
+</style></head><body>
+<div id="load">loading…</div>
+<div class="hud">
+  <h1>UP Xtreme v10 — I/O face is the lid</h1>
+  <p>130.7 × 127.15 × 63.62. The board slides in through the I/O face; the panel drops on
+     along the connector axis. io_clr 0.25.</p>
+  <div class="row"><span>lift panel</span><input id="ex" type="range" min="0" max="70" value="0" step="1"></div>
+  <div class="row"><span>slide board</span><input id="sl" type="range" min="0" max="90" value="0" step="1"></div>
+  <div class="row"><span>pull rails</span><input id="pr" type="range" min="0" max="30" value="0" step="0.5"></div>
+  <div class="row">
+    <button id="bSpin" aria-pressed="false">spin</button>
+    <button id="bBoard" aria-pressed="true">board</button>
+    <button id="bPlate" aria-pressed="true">stand</button>
+    <button id="bWire" aria-pressed="false">wire</button>
+  </div>
+  <p id="pz" style="margin-top:7px">rails seated — teeth 3.0 into the wall, flush outside</p>
+</div>
+<div class="key">
+  <div><span class="sw" style="background:#8fa0c0"></span>tub — open on the I/O face</div>
+  <div><span class="sw" style="background:#c8822a"></span>I/O panel (the lid)</div>
+  <div><span class="sw" style="background:#2b8c42"></span>UP Xtreme PCB</div>
+  <div><span class="sw" style="background:#b0453a"></span>SSD rails — clip into the top wall's honeycomb</div>
+  <div><span class="sw" style="background:#6b7280"></span>stand plate — pegs into the −X wall</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const W=130.7, D=127.15, H=63.62;
+const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(42,1,1,5000);
+const rend=new THREE.WebGLRenderer({antialias:true}); document.body.appendChild(rend.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a414e,1.05));
+const dl=new THREE.DirectionalLight(0xffffff,.7); dl.position.set(1,-1.2,1.8); scene.add(dl);
+// the case is MODELLED with the I/O face on -Y; it is USED with that face up,
+// so the whole scene is tipped 90 deg about X.
+const pose=new THREE.Group(); pose.rotation.x=-Math.PI/2; scene.add(pose);
+const root=new THREE.Group(); pose.add(root); root.position.set(-W/2,-D/2,-H/2);
+const mats={
+  base:new THREE.MeshStandardMaterial({color:0x8fa0c0,roughness:.62,flatShading:true}),
+  panel:new THREE.MeshStandardMaterial({color:0xc8822a,roughness:.55,flatShading:true}),
+  board:new THREE.MeshStandardMaterial({color:0x2b8c42,roughness:.75,flatShading:true}),
+  rails:new THREE.MeshStandardMaterial({color:0xb0453a,roughness:.6,flatShading:true}),
+  plate:new THREE.MeshStandardMaterial({color:0x6b7280,roughness:.68,flatShading:true})
+};
+function parseSTL(buf){
+  const dv=new DataView(buf), n=dv.getUint32(80,true), pos=new Float32Array(n*9);
+  let o=84,k=0;
+  for(let i=0;i<n;i++){ o+=12;
+    for(let v=0;v<3;v++){ pos[k++]=dv.getFloat32(o,true); pos[k++]=dv.getFloat32(o+4,true);
+      pos[k++]=dv.getFloat32(o+8,true); o+=12; } o+=2; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.computeVertexNormals(); return g;
+}
+const b64=t=>{const s=atob(t.trim()),u=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i); return u.buffer;};
+let mBase,mPanel,mBoard,mRails,mPlate;
+Promise.all(['base','panel','board','ssdrail','plate'].map(n=>fetch(n+'.b64.txt').then(r=>r.text()).then(b64)))
+.then(([b,p,bd,r,pl])=>{
+  mBase=new THREE.Mesh(parseSTL(b),mats.base);
+  mPanel=new THREE.Mesh(parseSTL(p),mats.panel);
+  mBoard=new THREE.Mesh(parseSTL(bd),mats.board);
+  mRails=new THREE.Mesh(parseSTL(r),mats.rails);
+  mPlate=new THREE.Mesh(parseSTL(pl),mats.plate);
+  root.add(mBase,mPanel,mBoard,mRails,mPlate);
+  document.getElementById('load').remove(); draw();
+});
+let dist=430, rx=1.05, rz=.68;
+function place(){ cam.position.set(dist*Math.sin(rx)*Math.cos(rz), dist*Math.sin(rx)*Math.sin(rz),
+  dist*Math.cos(rx)); cam.up.set(0,0,1); cam.lookAt(0,0,0); }
+function resize(){ rend.setPixelRatio(devicePixelRatio); rend.setSize(innerWidth,innerHeight);
+  cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); }
+function draw(){ place(); rend.render(scene,cam); }
+addEventListener('resize',()=>{resize();draw();}); resize();
+let drag=false,lx=0,ly=0;
+rend.domElement.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;});
+addEventListener('pointerup',()=>drag=false);
+addEventListener('pointermove',e=>{ if(!drag)return;
+  rz-=(e.clientX-lx)*.008; rx=Math.max(.12,Math.min(3.02,rx-(e.clientY-ly)*.008));
+  lx=e.clientX; ly=e.clientY; draw(); });
+rend.domElement.addEventListener('wheel',e=>{e.preventDefault();
+  dist=Math.max(110,Math.min(1800,dist*(1+Math.sign(e.deltaY)*.09))); draw();},{passive:false});
+// both motions are along -Y in the model frame = straight up in use
+document.getElementById('ex').oninput=e=>{ if(mPanel) mPanel.position.y=-(+e.target.value); draw(); };
+document.getElementById('sl').oninput=e=>{ if(mBoard) mBoard.position.y=-(+e.target.value); draw(); };
+let spin=false;
+document.getElementById('bSpin').onclick=e=>{ spin=!spin; e.target.setAttribute('aria-pressed',spin);
+  (function l(){ if(!spin)return; rz+=.006; draw(); requestAnimationFrame(l); })(); };
+// the teeth go +Z into the top wall, so withdrawing the rails is -Z.
+// Past 3.0 the teeth are clear of the wall: that is the whole engagement.
+document.getElementById('pr').oninput=e=>{ const v=+e.target.value;
+  if(mRails) mRails.position.z=-v;
+  document.getElementById('pz').textContent = v===0
+    ? 'rails seated — teeth 3.0 into the wall, flush outside'
+    : (v>=3 ? 'rails OUT — ' + v.toFixed(1) + ' mm, teeth fully clear of the wall at 3.0'
+            : 'teeth ' + (3-v).toFixed(1) + ' mm still engaged');
+  draw(); };
+document.getElementById('bPlate').onclick=e=>{ const on=e.target.getAttribute('aria-pressed')!=='true';
+  e.target.setAttribute('aria-pressed',on); if(mPlate) mPlate.visible=on; draw(); };
+document.getElementById('bBoard').onclick=e=>{ const on=e.target.getAttribute('aria-pressed')!=='true';
+  e.target.setAttribute('aria-pressed',on); if(mBoard) mBoard.visible=on; draw(); };
+document.getElementById('bWire').onclick=e=>{ const on=e.target.getAttribute('aria-pressed')!=='true';
+  e.target.setAttribute('aria-pressed',on); for(const k in mats) mats[k].wireframe=on; draw(); };
+</script></body></html>
