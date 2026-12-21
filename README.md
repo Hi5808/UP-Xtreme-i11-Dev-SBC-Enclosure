@@ -106,7 +106,8 @@ and run `./regen-stls.sh` plus the base64 step to generate those files.
 
 Copyright (c) 2026 **Hi5808**. All rights reserved.
 
-Licensed under **CC BY-NC-ND 4.0** — see [`LICENSE`](LICENSE).
+Licensed under **CC BY-NC-ND 4.0** — full legal code in [`LICENSE`](LICENSE),
+and what it means for this project in plain words in [`NOTICE`](NOTICE).
 
 Print it for yourself, with credit. **No commercial use** — including selling
 printed cases or offering them through a printing service — and **no
