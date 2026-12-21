@@ -26,7 +26,7 @@
   <h1>UP Xtreme v10 — I/O face is the lid</h1>
   <p>130.7 × 127.15 × 63.62. The board slides in through the I/O face; the panel drops on
      along the connector axis. io_clr 0.25.</p>
-  <div class="row"><span>lift panel</span><input id="ex" type="range" min="0" max="70" value="0" step="1"></div>
+  <div class="row"><span>pull panel</span><input id="ex" type="range" min="0" max="70" value="0" step="1"></div>
   <div class="row"><span>slide board</span><input id="sl" type="range" min="0" max="90" value="0" step="1"></div>
   <div class="row"><span>pull rails</span><input id="pr" type="range" min="0" max="30" value="0" step="0.5"></div>
   <div class="row">
@@ -51,10 +51,17 @@ const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(42,1,1,5000);
 const rend=new THREE.WebGLRenderer({antialias:true}); document.body.appendChild(rend.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a414e,1.05));
 const dl=new THREE.DirectionalLight(0xffffff,.7); dl.position.set(1,-1.2,1.8); scene.add(dl);
-// the case is MODELLED with the I/O face on -Y; it is USED with that face up,
-// so the whole scene is tipped 90 deg about X.
-const pose=new THREE.Group(); pose.rotation.x=-Math.PI/2; scene.add(pose);
-const root=new THREE.Group(); pose.add(root); root.position.set(-W/2,-D/2,-H/2);
+// The case STANDS ON ITS -X WALL, on the stand plate. rotate -90 about Y maps
+// model +X (the RJ45 end) to world +Z, which is exactly what part="stand"
+// does in the .scad -- so the plate ends up underneath, flat, as it sits on
+// a desk. (This used to tip 90 about X, from before the plate was in the
+// scene: that put the I/O face up and left the stand out to one side.)
+const pose=new THREE.Group(); pose.rotation.y=-Math.PI/2; scene.add(pose);
+// centre the WHOLE assembly, plate included: the plate reaches 5 below the
+// -X wall and 1 inch past the case at each end of its deck.
+const PL_T=5.0, PL_MARGD=25.4;
+const root=new THREE.Group(); pose.add(root);
+root.position.set(-(W-PL_T)/2, -D/2, -(H+2*PL_MARGD)/2 + PL_MARGD);
 const mats={
   base:new THREE.MeshStandardMaterial({color:0x8fa0c0,roughness:.62,flatShading:true}),
   panel:new THREE.MeshStandardMaterial({color:0xc8822a,roughness:.55,flatShading:true}),
