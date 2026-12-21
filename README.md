@@ -1,5 +1,8 @@
 # UP Xtreme i11 Dev SBC Enclosure — v10
 
+[![licence: CC BY-NC-ND 4.0](assets/license-badge.svg)](LICENSE)
+&nbsp;© 2026 Hi5808 — all rights reserved
+
 A parametric OpenSCAD 3D-printed enclosure for the AAEON **UP Xtreme i11**
 developer SBC (UPX-TGL01). Printed and fitted on a **Creality K1**.
 
