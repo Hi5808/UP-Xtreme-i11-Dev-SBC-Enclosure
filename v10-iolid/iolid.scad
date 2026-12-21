@@ -1301,8 +1301,17 @@ echo(str("PC shrink: x", pc_k, " -> outer ", out_w*pc_k, " x ", out_d*pc_k,
 pl_marg = 0;             // along the case's width the plate stops at the case
 pl_margd= 25.4;          // 1 in, FRONT TO BACK
 pl_t    = 5.0;           // plate thickness
-pl_peg  = 8.0;           // post height. 3.2 of it is inside the case wall;
-                         //   so they come flush with its inner face
+pl_peg  = wall;          // = 3.2. THE PEG IS EXACTLY THE WALL, no deeper: it
+                         //   fills the depth of the honeycomb and comes flush
+                         //   with the wall's inner face, and stops there.
+                         //   2026-12-20: this was 8.0, so every peg stood 4.8
+                         //   proud INSIDE the cavity. The board's nearest face
+                         //   is X 4.1, so 3.9 of each peg was in the board's
+                         //   envelope -- it cleared the PCB outline only
+                         //   because the four field-corner cells happen to
+                         //   miss it, and anything else in there (components,
+                         //   a cable, the drive) would foul. Tie it to wall
+                         //   and it cannot drift again.
 pl_fit  = 0.35;          // taken off the across-flats, all round, to slip in
 pl_rr   = 6.0;           // plate corner radius
 pl_lead = 0.8;           // lead-in taper on the peg tops
@@ -1382,6 +1391,7 @@ else if(part=="iotest_side") io_test_side();
 else if(part=="base") base_io();
 else if(part=="panel") io_panel();
 else if(part=="plate") stand_plate();   // merged from v11: the vertical stand
+else if(part=="ssdmock") translate([0,0,out_h-top_t]) ssd_mock();  // the drive, posed
 else if(part=="platefit") plate_fitted();        // the stand, seated on the -X wall
 else if(part=="ssdrail") ssd_rail_print();       // v10b: the clip-in SSD rails, flat
 else if(part=="ssdrailfit") ssd_rails_fitted();  // same part, seated in the tub

@@ -66,6 +66,19 @@ longer carries rails for `lid_ssd_en` to remove.
 above (the clip-in rails, the stand plate, the peg fix) are new and are
 render-verified only.
 
+### Peg depth is the wall, nothing more (2026-12-20)
+
+`pl_peg` was **8.0** against a `wall` of 3.2, so every peg stood 4.8 proud
+*inside* the cavity. The board's nearest face is at **X 4.1**, so 3.9 mm of
+each peg sat in the board's envelope. The interference test passed only
+because the four field-corner cells happen to miss the PCB outline — any
+component, cable or the drive in that space would have fouled.
+
+`pl_peg = wall` now, tied to the variable so it cannot drift again: the peg
+fills the depth of the honeycomb and stops flush with the inner face. Posts
+are 3.2 tall. Re-checked: **no peg material past X 3.2 at all.** This is what
+v9 documented in the first place.
+
 ## Lid revision (2026-12-19)
 
 - The inner rim/lip frame is **gone** from the lid. The lid is a plain slab plus
