@@ -26,7 +26,7 @@
   <h1>UP Xtreme v10 — I/O face is the lid</h1>
   <p>130.7 × 127.15 × 63.62. The board slides in through the I/O face; the panel drops on
      along the connector axis. io_clr 0.25.</p>
-  <div class="row"><span>pull panel</span><input id="ex" type="range" min="0" max="70" value="0" step="1"></div>
+  <div class="row"><span>pull panel</span><input id="ex" type="range" min="0" max="160" value="0" step="1"></div>
   <div class="row"><span>slide board</span><input id="sl" type="range" min="0" max="90" value="0" step="1"></div>
   <div class="row"><span>pull rails</span><input id="pr" type="range" min="0" max="30" value="0" step="0.5"></div>
   <div class="row">
@@ -35,7 +35,8 @@
     <button id="bPlate" aria-pressed="true">stand</button>
     <button id="bWire" aria-pressed="false">wire</button>
   </div>
-  <p id="pz" style="margin-top:7px">rails seated — teeth 3.0 into the wall, flush outside</p>
+  <p id="pp" style="margin-top:7px">assembled</p>
+  <p id="pz" style="margin-top:4px">rails seated — teeth 3.0 into the wall, flush outside</p>
 </div>
 <div class="key">
   <div><span class="sw" style="background:#8fa0c0"></span>tub — open on the I/O face</div>
@@ -107,8 +108,27 @@ addEventListener('pointermove',e=>{ if(!drag)return;
 rend.domElement.addEventListener('wheel',e=>{e.preventDefault();
   dist=Math.max(110,Math.min(1800,dist*(1+Math.sign(e.deltaY)*.09))); draw();},{passive:false});
 // both motions are along -Y in the model frame = straight up in use
-document.getElementById('ex').oninput=e=>{ if(mPanel) mPanel.position.y=-(+e.target.value); draw(); };
-document.getElementById('sl').oninput=e=>{ if(mBoard) mBoard.position.y=-(+e.target.value); draw(); };
+// The panel has to stay AHEAD of the board or the board's connectors drive
+// straight through it: the ports stand 18 proud of the PCB edge and the
+// panel is only 3.2 thick, so the panel must lead the board by more than
+// that. PANEL_LEAD is that minimum, and the panel is pushed out to it
+// whenever the board would otherwise reach it.
+const PANEL_LEAD = 24;
+function placeParts(){
+  const ex = +document.getElementById('ex').value;
+  const sl = +document.getElementById('sl').value;
+  const panel = Math.max(ex, sl + PANEL_LEAD);        // never let the board hit it
+  if(mPanel) mPanel.position.y = -panel;
+  if(mBoard) mBoard.position.y = -sl;
+  const pushed = panel > ex + 0.5;
+  document.getElementById('pp').textContent = sl === 0 && ex === 0
+    ? 'assembled'
+    : 'panel ' + panel.toFixed(0) + ' mm out, board ' + sl.toFixed(0) + ' mm out'
+      + (pushed ? ' — panel pushed ahead to clear the ports' : '');
+  draw();
+}
+document.getElementById('ex').oninput=placeParts;
+document.getElementById('sl').oninput=placeParts;
 let spin=false;
 document.getElementById('bSpin').onclick=e=>{ spin=!spin; e.target.setAttribute('aria-pressed',spin);
   (function l(){ if(!spin)return; rz+=.006; draw(); requestAnimationFrame(l); })(); };
