@@ -1,5 +1,5 @@
 *.stl
-*.b64.txt
+# *.b64.txt is NOT ignored: GitHub Pages serves the viewer meshes
 *.png
 *.gcode
 gcode/
